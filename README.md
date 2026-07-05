@@ -2,6 +2,13 @@
 
 AuditTrail AI is a Next.js 16 dashboard for monitoring AI agent activity, ingesting logs, surfacing risk signals, and managing company-scoped agent and API key access.
 
+## Repository Standards
+
+- Primary branch: `main`
+- CI: GitHub Actions runs lint, unit tests, and production build on pushes and pull requests
+- Contribution guide: see [CONTRIBUTING.md](./CONTRIBUTING.md)
+- Security reporting: see [SECURITY.md](./SECURITY.md)
+
 ## Stack
 
 - Next.js 16 App Router
