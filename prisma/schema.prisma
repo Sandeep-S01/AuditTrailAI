@@ -1,0 +1,69 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Company {
+  id              String     @id @default(uuid())
+  name            String
+  clerkId         String     @unique // Clerk user ID or organization ID representing this company
+  slackWebhookUrl String?    // Slack Webhook URL for real-time security alerts
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  apiKeys         ApiKey[]
+  agents          Agent[]
+  logs            LogEntry[]
+}
+
+model ApiKey {
+  id         String     @id @default(uuid())
+  keyHash    String     @unique @map("key") // SHA-256 digest of the API key
+  keyLast4   String     @default("0000")
+  name       String
+  companyId  String
+  company    Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  active     Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  lastUsedAt DateTime?
+  logs       LogEntry[]
+}
+
+model Agent {
+  id           String     @id @default(uuid())
+  name         String
+  description  String?    @db.Text
+  systemPrompt String?    @db.Text
+  status       String     @default("ACTIVE") // ACTIVE | INACTIVE
+  companyId    String
+  company      Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  logs         LogEntry[]
+}
+
+model LogEntry {
+  id            String   @id @default(uuid())
+  action        String
+  userRequest   String?  @db.Text
+  toolUsed      String?
+  input         String   @db.Text
+  output        String   @db.Text
+  humanApproval Boolean  @default(false)
+  metadata      Json?
+  riskLevel     String   @default("LOW") // LOW | MEDIUM | HIGH | CRITICAL
+  riskScore     Int      @default(0)
+  riskFlags     Json     @default("[]") // Array of string flags triggered
+  agentId       String
+  agent         Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  apiKeyId      String?
+  apiKey        ApiKey?  @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  timestamp DateTime @default(now())
+}
